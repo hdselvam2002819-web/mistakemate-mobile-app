@@ -1,30 +1,87 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'package:mistakemate/main.dart';
+import 'package:mistakemate/domain/entities/app_user.dart';
+import 'package:mistakemate/domain/repositories/auth_repository.dart';
+import 'package:mistakemate/domain/usecases/auth_use_cases.dart';
+import 'package:mistakemate/presentation/providers/auth_provider.dart';
 
+// Provides a test implementation of the authentication repository.
+// Allows widget testing without connecting to Firebase Authentication.
+class TestAuthRepository implements AuthRepository {
+  @override
+  Stream<AppUser?> watchAuthState() {
+    // Simulates an unauthenticated user to display the login screen.
+    return Stream<AppUser?>.value(null);
+  }
+
+  // The following authentication operations are not required for this test.
+  // UnimplementedError detects unexpected calls to these operations.
+
+  @override
+  Future<void> register(
+    String displayName,
+    String email,
+    String password,
+  ) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> signIn(String email, String password) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> signOut() async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> resetPassword(String email) async {
+    throw UnimplementedError();
+  }
+}
+
+// Contains widget tests for the application's authentication interface.
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  // Verifies the login interface and validation of empty input fields.
+  testWidgets('Login screen and empty field validation', (
+    WidgetTester tester,
+  ) async {
+    // Builds the application using the test authentication repository.
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (context) {
+          return AuthProvider(AuthUseCases(TestAuthRepository()));
+        },
+        child: const MistakeMateApp(),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Waits for authentication state updates and widget rendering.
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // Verifies that the expected login interface elements are displayed.
+    expect(find.text('MistakeMate'), findsOneWidget);
+    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.text('Email address'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Locates the sign-in button.
+    final signInButton = find.widgetWithText(FilledButton, 'Sign in');
+
+    // Simulates pressing the sign-in button without entering credentials.
+    await tester.ensureVisible(signInButton);
+    await tester.tap(signInButton);
+    await tester.pumpAndSettle();
+
+    // Verifies that the email validation message is displayed.
+    expect(find.text('Please enter your email.'), findsOneWidget);
+
+    // Verifies that the password validation message is displayed.
+    expect(find.text('Please enter your password.'), findsOneWidget);
   });
 }

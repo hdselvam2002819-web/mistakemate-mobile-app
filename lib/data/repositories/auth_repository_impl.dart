@@ -4,17 +4,23 @@ import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_data_source.dart';
 
+// Implements the authentication repository defined in the Domain Layer.
+// Connects authentication use cases to the Firebase data source.
 class AuthRepositoryImpl implements AuthRepository {
   final AuthDataSource dataSource;
 
   AuthRepositoryImpl(this.dataSource);
 
+  // Converts Firebase authentication updates into domain user entities.
   @override
   Stream<AppUser?> watchAuthState() async* {
     await for (User? user in dataSource.watchAuthState()) {
+      // A null user indicates that no user is currently signed in.
       if (user == null) {
         yield null;
       } else {
+        // Converts the Firebase User into the application's AppUser entity.
+        // Empty strings are used if optional profile details are unavailable.
         yield AppUser(
           uid: user.uid,
           email: user.email ?? '',
@@ -24,6 +30,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  // Registers a new student and handles Firebase registration errors.
   @override
   Future<void> register(
     String displayName,
@@ -37,6 +44,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  // Authenticates an existing student and handles login errors.
   @override
   Future<void> signIn(String email, String password) async {
     try {
@@ -46,6 +54,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  // Signs out the current user and handles authentication errors.
   @override
   Future<void> signOut() async {
     try {
@@ -55,6 +64,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  // Requests a password reset email for the provided email address.
   @override
   Future<void> resetPassword(String email) async {
     try {
@@ -64,6 +74,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  // Converts technical Firebase error codes into user-friendly messages.
   String getErrorMessage(String code) {
     if (code == 'invalid-email') {
       return 'Please enter a valid email address.';
@@ -82,6 +93,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } else if (code == 'user-disabled') {
       return 'This account has been disabled.';
     } else {
+      // Provides a general message for other authentication errors.
       return 'Authentication failed. Please try again.';
     }
   }
