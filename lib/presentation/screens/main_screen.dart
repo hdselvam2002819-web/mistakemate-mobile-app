@@ -9,7 +9,6 @@ import '../providers/navigation_provider.dart';
 
 import 'dashboard_screen.dart';
 import 'library_screen.dart';
-
 import 'revision_screen.dart';
 import 'progress_screen.dart';
 
@@ -35,20 +34,15 @@ class MainScreen extends StatelessWidget {
     // Defines the interface displayed for each navigation destination.
     final List<Widget> screens = [
       DashboardScreen(syncStatusBar: _syncStatusBar(mistakes)),
-
-      // Displays the student's actual mistake library.
       const LibraryScreen(),
-
-      // Temporary interfaces replaced during the following phase.
       const RevisionScreen(),
-
       const ProgressScreen(),
     ];
 
     return Scaffold(
       // Provides the common application header.
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.navigationSurface,
         elevation: 0,
 
         shape: const RoundedRectangleBorder(
@@ -64,15 +58,11 @@ class MainScreen extends StatelessWidget {
           ),
         ),
 
-        // Uses the same application icon as the authentication interfaces.
+        // Displays the application logo.
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 20),
-            child: Icon(
-              Icons.school_outlined,
-              color: AppColors.primary,
-              size: 32,
-            ),
+            child: Icon(Icons.school, color: AppColors.primary, size: 32),
           ),
         ],
       ),
@@ -111,13 +101,10 @@ class MainScreen extends StatelessWidget {
               ),
 
             // Displays synchronisation information on other destinations.
-            // The dashboard displays this information below its greeting.
+            // Additional top padding separates it from the application bar.
             if (navigation.selectedIndex != 0)
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
 
                 child: _syncStatusBar(mistakes),
               ),
@@ -155,8 +142,9 @@ class MainScreen extends StatelessWidget {
 
         child: NavigationBar(
           selectedIndex: navigation.selectedIndex,
-          backgroundColor: AppColors.surface,
-          indicatorColor: const Color(0xFFE5DFFF),
+          backgroundColor: AppColors.navigationSurface,
+          indicatorColor: AppColors.navigationIndicator,
+          surfaceTintColor: Colors.transparent,
 
           onDestinationSelected: navigation.selectPage,
 
@@ -221,8 +209,8 @@ class MainScreen extends StatelessWidget {
           child: Text(
             status,
             style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
               color: colour,
             ),
           ),
@@ -281,11 +269,9 @@ class MainScreen extends StatelessWidget {
 
     bool? confirmed = await showDialog<bool>(
       context: context,
-
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Logout'),
-
           content: Text(message),
 
           actions: [
@@ -293,7 +279,6 @@ class MainScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-
               child: const Text('Cancel'),
             ),
 
@@ -301,7 +286,6 @@ class MainScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-
               child: const Text('Logout'),
             ),
           ],

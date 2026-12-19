@@ -21,7 +21,6 @@ class RevisionScreen extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -35,7 +34,6 @@ class RevisionScreen extends StatelessWidget {
           // Explains the source of the personalised recommendations.
           Container(
             padding: const EdgeInsets.all(14),
-
             decoration: BoxDecoration(
               color: const Color(0xFFEDE9FE),
               borderRadius: BorderRadius.circular(12),
@@ -65,7 +63,7 @@ class RevisionScreen extends StatelessWidget {
           const Text(
             'Topics are ranked using pending mistakes, '
             'difficulty and confidence levels.',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
 
           const SizedBox(height: 28),
@@ -113,6 +111,11 @@ class RevisionScreen extends StatelessWidget {
   ) {
     Color priorityColour = _priorityColour(recommendation.priority);
 
+    // Selects the correct singular or plural label.
+    String mistakeLabel = recommendation.pendingCount == 1
+        ? 'mistake'
+        : 'mistakes';
+
     return Card(
       color: AppColors.surface,
       elevation: 0,
@@ -159,7 +162,7 @@ class RevisionScreen extends StatelessWidget {
 
               Text(
                 '${recommendation.subject} - '
-                '${recommendation.pendingCount} pending mistakes',
+                '${recommendation.pendingCount} pending $mistakeLabel',
                 style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
@@ -168,6 +171,7 @@ class RevisionScreen extends StatelessWidget {
 
               const SizedBox(height: 14),
 
+              // Displays the priority without exposing the internal score.
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -180,7 +184,6 @@ class RevisionScreen extends StatelessWidget {
                 ),
 
                 child: Text(
-                  'Score ${recommendation.score}: '
                   '${recommendation.priority} Priority',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+<!-- Configures the Android 12 and later system splash screen. -->
+<style name="LaunchTheme"
+parent="@android:style/Theme.Light.NoTitleBar">
+
+<item name="android:windowBackground">#E2DCF7</item>
+
+<item name="android:windowSplashScreenBackground">#E2DCF7</item>
+
+<item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+
+</style>
+
+<!-- Theme used when the Flutter interface initializes. -->
+<style name="NormalTheme"
+parent="@android:style/Theme.Light.NoTitleBar">
+
+<item name="android:windowBackground">#F7F7FC</item>
+
+</style>
+
+</resources>

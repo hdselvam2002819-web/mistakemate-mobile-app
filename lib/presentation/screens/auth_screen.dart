@@ -22,8 +22,11 @@ class _AuthScreenState extends State<AuthScreen> {
 
   // Controllers provide access to the values entered by the student.
   final TextEditingController _nameController = TextEditingController();
+
   final TextEditingController _emailController = TextEditingController();
+
   final TextEditingController _passwordController = TextEditingController();
+
   final TextEditingController _confirmController = TextEditingController();
 
   // Releases text controllers when the authentication screen is removed.
@@ -33,7 +36,6 @@ class _AuthScreenState extends State<AuthScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
-
     super.dispose();
   }
 
@@ -113,23 +115,19 @@ class _AuthScreenState extends State<AuthScreen> {
           // and when the keyboard is visible.
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-
               child: Form(
                 key: _formKey,
-
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Application branding.
                     const Icon(
-                      Icons.school_outlined,
+                      Icons.school,
                       size: 72,
                       color: AppColors.primary,
                     ),
-
                     const SizedBox(height: 12),
 
                     const Text(
@@ -141,7 +139,6 @@ class _AuthScreenState extends State<AuthScreen> {
                         color: AppColors.primary,
                       ),
                     ),
-
                     const SizedBox(height: 6),
 
                     const Text(
@@ -152,7 +149,6 @@ class _AuthScreenState extends State<AuthScreen> {
                         fontSize: 15,
                       ),
                     ),
-
                     const SizedBox(height: 32),
 
                     Text(
@@ -163,14 +159,12 @@ class _AuthScreenState extends State<AuthScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-
                     const SizedBox(height: 8),
 
                     Text(
                       description,
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
-
                     const SizedBox(height: 24),
 
                     // The student's name is required only for registration.
@@ -179,12 +173,10 @@ class _AuthScreenState extends State<AuthScreen> {
                         controller: _nameController,
                         enabled: !auth.isBusy,
                         textCapitalization: TextCapitalization.words,
-
                         decoration: const InputDecoration(
                           labelText: 'Full name',
                           prefixIcon: Icon(Icons.person_outline),
                         ),
-
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Please enter your name.';
@@ -193,7 +185,6 @@ class _AuthScreenState extends State<AuthScreen> {
                           return null;
                         },
                       ),
-
                       const SizedBox(height: 16),
                     ],
 
@@ -202,12 +193,10 @@ class _AuthScreenState extends State<AuthScreen> {
                       controller: _emailController,
                       enabled: !auth.isBusy,
                       keyboardType: TextInputType.emailAddress,
-
                       decoration: const InputDecoration(
                         labelText: 'Email address',
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
-
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter your email.';
@@ -231,14 +220,11 @@ class _AuthScreenState extends State<AuthScreen> {
                         decoration: InputDecoration(
                           labelText: 'Password',
                           prefixIcon: const Icon(Icons.lock_outline),
-
                           suffixIcon: IconButton(
                             onPressed: auth.togglePasswordVisibility,
-
                             tooltip: auth.passwordVisible
                                 ? 'Hide password'
                                 : 'Show password',
-
                             icon: Icon(
                               auth.passwordVisible
                                   ? Icons.visibility_off
@@ -274,14 +260,11 @@ class _AuthScreenState extends State<AuthScreen> {
                         decoration: InputDecoration(
                           labelText: 'Confirm password',
                           prefixIcon: const Icon(Icons.lock_outline),
-
                           suffixIcon: IconButton(
                             onPressed: auth.toggleConfirmPasswordVisibility,
-
                             tooltip: auth.confirmPasswordVisible
                                 ? 'Hide confirmation password'
                                 : 'Show confirmation password',
-
                             icon: Icon(
                               auth.confirmPasswordVisible
                                   ? Icons.visibility_off
@@ -308,14 +291,12 @@ class _AuthScreenState extends State<AuthScreen> {
                     if (isLogin)
                       Align(
                         alignment: Alignment.centerRight,
-
                         child: TextButton(
                           onPressed: auth.isBusy
                               ? null
                               : () {
                                   auth.changePage(AuthPage.resetPassword);
                                 },
-
                           child: const Text('Forgot password?'),
                         ),
                       ),
@@ -323,29 +304,24 @@ class _AuthScreenState extends State<AuthScreen> {
                     // Displays validation or authentication service errors.
                     if (auth.errorMessage != null) ...[
                       const SizedBox(height: 12),
-
                       Text(
                         auth.errorMessage!,
                         style: const TextStyle(color: AppColors.error),
                       ),
                     ],
-
                     const SizedBox(height: 20),
 
                     // Disables submission while an operation is in progress.
                     FilledButton(
                       onPressed: auth.isBusy ? null : _submit,
-
                       child: auth.isBusy
                           ? const SizedBox(
                               width: 22,
                               height: 22,
-
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : Text(buttonText),
                     ),
-
                     const SizedBox(height: 12),
 
                     // Separates ordinary text from the clickable action.
@@ -370,7 +346,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                 : () {
                                     auth.changePage(AuthPage.register);
                                   },
-
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               textStyle: const TextStyle(
@@ -378,7 +353,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-
                             child: const Text('Register'),
                           ),
                         ],
@@ -403,7 +377,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                 : () {
                                     auth.changePage(AuthPage.login);
                                   },
-
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               textStyle: const TextStyle(
@@ -411,7 +384,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-
                             child: const Text('Sign in'),
                           ),
                         ],
@@ -424,7 +396,6 @@ class _AuthScreenState extends State<AuthScreen> {
                             : () {
                                 auth.changePage(AuthPage.login);
                               },
-
                         child: const Text('Back to login'),
                       ),
                   ],

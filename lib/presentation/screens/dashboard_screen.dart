@@ -25,7 +25,6 @@ class DashboardScreen extends StatelessWidget {
 
     // Obtains learning statistics calculated by the domain use cases.
     LearningProgress progress = mistakes.progress;
-
     List<RevisionRecommendation> recommendations = mistakes.recommendations;
 
     String name = auth.user?.displayName ?? '';
@@ -37,7 +36,6 @@ class DashboardScreen extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -54,29 +52,24 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ),
               ),
-
               const SizedBox(width: 12),
-
               const Icon(
-                Icons.waving_hand_outlined,
+                Icons.waving_hand,
                 size: 32,
-                color: AppColors.primary,
+                color: AppColors.welcomeIcon,
               ),
             ],
           ),
-
           const SizedBox(height: 10),
 
           const Text(
             'Every mistake is an opportunity to learn',
             style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
-
           const SizedBox(height: 12),
 
           // Displays synchronisation information below the greeting.
           syncStatusBar,
-
           const SizedBox(height: 28),
 
           // Waits for the initial mistake records to become available.
@@ -108,9 +101,7 @@ class DashboardScreen extends StatelessWidget {
                       colour: AppColors.primary,
                     ),
                   ),
-
                   const SizedBox(width: 10),
-
                   Expanded(
                     child: _statCard(
                       title: 'Pending',
@@ -118,9 +109,7 @@ class DashboardScreen extends StatelessWidget {
                       colour: const Color(0xFFB45309),
                     ),
                   ),
-
                   const SizedBox(width: 10),
-
                   Expanded(
                     child: _statCard(
                       title: 'Mastered',
@@ -131,12 +120,10 @@ class DashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
-
             const SizedBox(height: 28),
 
             // Displays the overall learning recovery percentage.
             _recoveryCard(progress),
-
             const SizedBox(height: 28),
 
             const Text(
@@ -147,7 +134,6 @@ class DashboardScreen extends StatelessWidget {
                 color: AppColors.textPrimary,
               ),
             ),
-
             const SizedBox(height: 14),
 
             // Displays the highest-ranked topic from the revision algorithm.
@@ -156,7 +142,6 @@ class DashboardScreen extends StatelessWidget {
             else
               _emptyRecommendationCard(progress.totalMistakes),
           ],
-
           const SizedBox(height: 28),
 
           // Opens the mistake creation form directly from the dashboard.
@@ -171,9 +156,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
               );
             },
-
             icon: const Icon(Icons.add),
-
             label: const Text('Add Mistake'),
           ),
         ],
@@ -200,10 +183,8 @@ class DashboardScreen extends StatelessWidget {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: _cardShape(),
-
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
-
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -216,9 +197,7 @@ class DashboardScreen extends StatelessWidget {
                 color: colour,
               ),
             ),
-
             const SizedBox(height: 6),
-
             Text(
               title,
               textAlign: TextAlign.center,
@@ -240,10 +219,8 @@ class DashboardScreen extends StatelessWidget {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: _cardShape(),
-
       child: Padding(
         padding: const EdgeInsets.all(18),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -259,9 +236,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-
                 const SizedBox(width: 8),
-
                 Text(
                   '${progress.recoveryRate.toStringAsFixed(0)}%',
                   style: const TextStyle(
@@ -272,7 +247,6 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 18),
 
             // Converts the recovery percentage into a value from 0 to 1.
@@ -294,6 +268,11 @@ class DashboardScreen extends StatelessWidget {
     BuildContext context,
     RevisionRecommendation recommendation,
   ) {
+    // Selects the correct singular or plural label for the pending count.
+    String mistakeLabel = recommendation.pendingCount == 1
+        ? 'mistake'
+        : 'mistakes';
+
     return Card(
       color: AppColors.surface,
       elevation: 0,
@@ -306,10 +285,8 @@ class DashboardScreen extends StatelessWidget {
         onTap: () {
           context.read<NavigationProvider>().selectPage(2);
         },
-
         child: Padding(
           padding: const EdgeInsets.all(18),
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -320,9 +297,7 @@ class DashboardScreen extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-
               const SizedBox(height: 12),
-
               Row(
                 children: [
                   Expanded(
@@ -335,11 +310,9 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   const Icon(Icons.chevron_right, color: AppColors.primary),
                 ],
               ),
-
               const SizedBox(height: 14),
 
               // Wrap prevents overflow when the recommendation text is long.
@@ -348,13 +321,12 @@ class DashboardScreen extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   Text(
-                    '${recommendation.pendingCount} pending mistakes',
+                    '${recommendation.pendingCount} pending $mistakeLabel',
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
                   ),
-
                   Text(
                     '${recommendation.priority} priority',
                     style: TextStyle(
@@ -389,10 +361,8 @@ class DashboardScreen extends StatelessWidget {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: _cardShape(),
-
       child: Padding(
         padding: const EdgeInsets.all(22),
-
         child: Column(
           children: [
             const Icon(
@@ -400,9 +370,7 @@ class DashboardScreen extends StatelessWidget {
               size: 36,
               color: AppColors.primary,
             ),
-
             const SizedBox(height: 12),
-
             Text(
               message,
               textAlign: TextAlign.center,
