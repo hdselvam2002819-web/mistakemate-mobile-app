@@ -74,6 +74,32 @@ class MistakeDetailsScreen extends StatelessWidget {
     provider.updateStatus(mistakeId, status);
   }
 
+  // Returns a colour based on the difficulty level.
+  Color _difficultyColour(int difficulty) {
+    if (difficulty == 1) {
+      return const Color(0xFF15803D);
+    } else if (difficulty == 2) {
+      return const Color(0xFFB45309);
+    } else if (difficulty == 3) {
+      return AppColors.error;
+    }
+
+    return AppColors.textPrimary;
+  }
+
+  // Returns a colour based on the confidence level.
+  Color _confidenceColour(int confidence) {
+    if (confidence == 1) {
+      return AppColors.error;
+    } else if (confidence == 2) {
+      return const Color(0xFFB45309);
+    } else if (confidence == 3) {
+      return const Color(0xFF15803D);
+    }
+
+    return AppColors.textPrimary;
+  }
+
   // Displays the mistake description or correction in a read-only box.
   Widget _informationBox(String title, String value) {
     return Column(
@@ -102,7 +128,8 @@ class MistakeDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _detailRow(String label, String value) {
+  // Displays a label and an optionally colour-coded value.
+  Widget _detailRow(String label, String value, {Color? valueColour}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
 
@@ -113,10 +140,19 @@ class MistakeDetailsScreen extends StatelessWidget {
               text: '$label: ',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            TextSpan(text: value),
+
+            TextSpan(
+              text: value,
+              style: TextStyle(
+                color: valueColour ?? AppColors.textPrimary,
+                fontWeight: valueColour == null
+                    ? FontWeight.normal
+                    : FontWeight.w600,
+              ),
+            ),
           ],
         ),
-        style: const TextStyle(fontSize: 15),
+        style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
       ),
     );
   }
@@ -134,15 +170,18 @@ class MistakeDetailsScreen extends StatelessWidget {
           'MistakeMate',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: AppColors.surface,
+
+        backgroundColor: AppColors.navigationSurface,
+        surfaceTintColor: Colors.transparent,
+
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+        ),
+
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 20),
-            child: Icon(
-              Icons.school_outlined,
-              color: AppColors.primary,
-              size: 30,
-            ),
+            child: Icon(Icons.school, color: AppColors.primary, size: 32),
           ),
         ],
       ),
@@ -216,11 +255,13 @@ class MistakeDetailsScreen extends StatelessWidget {
                     _detailRow(
                       'Difficulty',
                       MistakeUi.difficultyLabel(mistake.difficulty),
+                      valueColour: _difficultyColour(mistake.difficulty),
                     ),
 
                     _detailRow(
                       'Confidence',
                       MistakeUi.confidenceLabel(mistake.confidence),
+                      valueColour: _confidenceColour(mistake.confidence),
                     ),
 
                     const SizedBox(height: 24),

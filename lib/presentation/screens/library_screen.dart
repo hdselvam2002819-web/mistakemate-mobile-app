@@ -37,10 +37,18 @@ class _LibraryContent extends StatefulWidget {
 class _LibraryContentState extends State<_LibraryContent> {
   final TextEditingController _searchController = TextEditingController();
 
+  final FocusNode _searchFocusNode = FocusNode();
+
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  // Removes focus from the search field and dismisses the keyboard.
+  void _dismissSearchKeyboard() {
+    _searchFocusNode.unfocus();
   }
 
   // Generates subject filter options from actual mistake records.
@@ -79,6 +87,8 @@ class _LibraryContentState extends State<_LibraryContent> {
   }
 
   void _clearFilters() {
+    _dismissSearchKeyboard();
+
     _searchController.clear();
 
     context.read<LibraryFilterProvider>().clearFilters();
@@ -86,6 +96,8 @@ class _LibraryContentState extends State<_LibraryContent> {
 
   // Opens the reusable form in Add mode.
   void _openAddMistake() {
+    _dismissSearchKeyboard();
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -115,9 +127,16 @@ class _LibraryContentState extends State<_LibraryContent> {
     return PopupMenuButton<String>(
       tooltip: 'Filter by $title',
 
+      // Prevents the search keyboard from reopening after filtering.
+      onOpened: _dismissSearchKeyboard,
+
       onSelected: (value) {
+        _dismissSearchKeyboard();
+
         onChanged(value.isEmpty ? null : value);
       },
+
+      onCanceled: _dismissSearchKeyboard,
 
       itemBuilder: (context) {
         return [
@@ -185,6 +204,8 @@ class _LibraryContentState extends State<_LibraryContent> {
         borderRadius: BorderRadius.circular(16),
 
         onTap: () {
+          _dismissSearchKeyboard();
+
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -333,7 +354,13 @@ class _LibraryContentState extends State<_LibraryContent> {
 
           TextField(
             controller: _searchController,
+            focusNode: _searchFocusNode,
             onChanged: filters.changeSearch,
+
+            // Dismisses the keyboard when the user taps outside.
+            onTapOutside: (_) {
+              _dismissSearchKeyboard();
+            },
 
             decoration: InputDecoration(
               hintText: 'Search subject or topic',
