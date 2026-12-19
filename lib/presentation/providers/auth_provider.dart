@@ -5,7 +5,10 @@ import 'package:flutter/foundation.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/usecases/auth_use_cases.dart';
 
-// Manages authentication state and communicates changes to the UI.
+// Defines the available authentication interface modes.
+enum AuthPage { login, register, resetPassword }
+
+// Manages authentication operations and authentication interface state.
 // Uses ChangeNotifier to update listening widgets without setState().
 class AuthProvider extends ChangeNotifier {
   final AuthUseCases useCases;
@@ -16,25 +19,39 @@ class AuthProvider extends ChangeNotifier {
   // Indicates whether the initial authentication state is being checked.
   bool isLoading = true;
 
-  // Indicates whether an authentication operation is in progress.
+  // Prevents multiple authentication operations from running together.
   bool isBusy = false;
+
+  // Prevents navigation before login or registration has finished.
+  bool isOpeningSession = false;
 
   String? errorMessage;
 
-  // Prevents notifications after the provider has been disposed.
+  // Stores the currently selected authentication interface.
+  AuthPage page = AuthPage.login;
+
+  // Controls password visibility in the authentication forms.
+  bool passwordVisible = false;
+  bool confirmPasswordVisible = false;
+
   bool _disposed = false;
 
-  // Maintains the subscription to authentication state changes.
   late final StreamSubscription<AppUser?> _subscription;
 
   AuthProvider(this.useCases) {
-    // Listens for authentication and user profile changes.
+    // Observes authentication and user profile changes.
     _subscription = useCases.watchAuthState().listen(
       (currentUser) {
+        // Returns to the login interface when the user signs out.
+        if (user != null && currentUser == null) {
+          page = AuthPage.login;
+          passwordVisible = false;
+          confirmPasswordVisible = false;
+        }
+
         user = currentUser;
         isLoading = false;
 
-        // Updates listening widgets when the authentication state changes.
         _notify();
       },
       onError: (Object error) {
@@ -50,7 +67,33 @@ class AuthProvider extends ChangeNotifier {
     return user != null;
   }
 
-  // Requests account registration through the authentication use cases.
+  // Changes the authentication interface and resets its UI state.
+  void changePage(AuthPage newPage) {
+    if (isBusy) {
+      return;
+    }
+
+    page = newPage;
+    passwordVisible = false;
+    confirmPasswordVisible = false;
+    errorMessage = null;
+
+    _notify();
+  }
+
+  // Switches between visible and hidden password text.
+  void togglePasswordVisibility() {
+    passwordVisible = !passwordVisible;
+    _notify();
+  }
+
+  // Controls visibility of the registration confirmation password.
+  void toggleConfirmPasswordVisibility() {
+    confirmPasswordVisible = !confirmPasswordVisible;
+    _notify();
+  }
+
+  // Registers a student through the authentication use cases.
   Future<bool> register(
     String displayName,
     String email,
@@ -58,14 +101,14 @@ class AuthProvider extends ChangeNotifier {
   ) async {
     return _runAction(() {
       return useCases.register(displayName, email, password);
-    });
+    }, opensSession: true);
   }
 
-  // Requests authentication using the provided login credentials.
+  // Authenticates an existing student.
   Future<bool> signIn(String email, String password) async {
     return _runAction(() {
       return useCases.signIn(email, password);
-    });
+    }, opensSession: true);
   }
 
   // Requests the termination of the current authentication session.
@@ -83,15 +126,17 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // Provides common loading and error handling for authentication operations.
-  // Returns true when the requested operation completes successfully.
-  Future<bool> _runAction(Future<void> Function() action) async {
-    // Prevents multiple authentication operations from running simultaneously.
+  Future<bool> _runAction(
+    Future<void> Function() action, {
+    bool opensSession = false,
+  }) async {
     if (isBusy) {
       return false;
     }
 
-    // Clears previous errors and informs the UI that an operation has started.
+    // Updates the UI before starting the authentication request.
     isBusy = true;
+    isOpeningSession = opensSession;
     errorMessage = null;
     _notify();
 
@@ -99,16 +144,17 @@ class AuthProvider extends ChangeNotifier {
       await action();
       return true;
     } on FormatException catch (error) {
-      // Handles input validation errors from the Domain Layer.
+      // Handles validation errors from the Domain Layer.
       errorMessage = error.message;
       return false;
     } catch (error) {
-      // Removes the exception prefix before displaying the error to the user.
+      // Converts exceptions into readable authentication messages.
       errorMessage = error.toString().replaceFirst('Exception: ', '');
       return false;
     } finally {
-      // Resets the busy state regardless of success or failure.
+      // Restores the interface state after success or failure.
       isBusy = false;
+      isOpeningSession = false;
       _notify();
     }
   }
@@ -119,21 +165,18 @@ class AuthProvider extends ChangeNotifier {
     _notify();
   }
 
-  // Safely notifies listening widgets while the provider is active.
+  // Prevents notifications after the provider has been disposed.
   void _notify() {
     if (!_disposed) {
       notifyListeners();
     }
   }
 
-  // Releases the authentication subscription when the provider is removed.
+  // Releases the authentication subscription.
   @override
   void dispose() {
     _disposed = true;
-
-    // Cancels the subscription without blocking the disposal process.
     unawaited(_subscription.cancel());
-
     super.dispose();
   }
 }

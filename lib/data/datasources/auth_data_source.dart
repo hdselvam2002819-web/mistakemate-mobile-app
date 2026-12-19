@@ -22,9 +22,17 @@ class AuthDataSource {
 
     User? user = credential.user;
 
-    // Saves the student's name in the Firebase user profile.
+    // Saves the student's name after the account has been created.
     if (user != null) {
-      await user.updateDisplayName(displayName);
+      try {
+        await user.updateDisplayName(displayName);
+      } on FirebaseAuthException {
+        // Reports partial registration failure accurately because
+        // the authentication account has already been created.
+        throw Exception(
+          'Your account was created, but your name could not be saved.',
+        );
+      }
     }
   }
 
