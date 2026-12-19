@@ -9,6 +9,8 @@ import '../providers/auth_provider.dart';
 import '../providers/mistake_provider.dart';
 import '../providers/navigation_provider.dart';
 
+import 'mistake_form_screen.dart';
+
 // Displays the student's learning overview and recommended revision topic.
 class DashboardScreen extends StatelessWidget {
   final Widget syncStatusBar;
@@ -157,11 +159,21 @@ class DashboardScreen extends StatelessWidget {
 
           const SizedBox(height: 28),
 
-          // The mistake creation form will be connected in Phase 7.3.
-          // The button remains disabled until that functionality is available.
+          // Opens the mistake creation form directly from the dashboard.
           FilledButton.icon(
-            onPressed: null,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) {
+                    return const MistakeFormScreen();
+                  },
+                ),
+              );
+            },
+
             icon: const Icon(Icons.add),
+
             label: const Text('Add Mistake'),
           ),
         ],

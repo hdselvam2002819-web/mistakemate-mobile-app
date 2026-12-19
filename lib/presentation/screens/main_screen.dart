@@ -8,6 +8,7 @@ import '../providers/mistake_provider.dart';
 import '../providers/navigation_provider.dart';
 
 import 'dashboard_screen.dart';
+import 'library_screen.dart';
 
 // Provides the common layout and navigation for authenticated students.
 class MainScreen extends StatelessWidget {
@@ -32,13 +33,10 @@ class MainScreen extends StatelessWidget {
     final List<Widget> screens = [
       DashboardScreen(syncStatusBar: _syncStatusBar(mistakes)),
 
-      // Temporary interfaces replaced during the following phases.
-      const _PlaceholderScreen(
-        icon: Icons.menu_book_outlined,
-        title: 'Mistake library',
-        description: 'Your recorded learning mistakes will appear here.',
-      ),
+      // Displays the student's actual mistake library.
+      const LibraryScreen(),
 
+      // Temporary interfaces replaced during the following phase.
       const _PlaceholderScreen(
         icon: Icons.track_changes,
         title: 'Smart revision',
@@ -125,6 +123,7 @@ class MainScreen extends StatelessWidget {
                   horizontal: 20,
                   vertical: 8,
                 ),
+
                 child: _syncStatusBar(mistakes),
               ),
 
@@ -291,6 +290,7 @@ class MainScreen extends StatelessWidget {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Logout'),
+
           content: Text(message),
 
           actions: [
